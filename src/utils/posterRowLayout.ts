@@ -35,12 +35,13 @@ export interface RowLayoutOptions extends PosterLayoutOptions {
 export const ROW_GAPS = {
   sibling: 3, // giữa anh em cùng nhà đời 1–4 (ô ngang tách ô)
   house: 6, // giữa hai nhà khác nhau
-  // Anh Hán 16/12 17:24 (ảnh Vr5): bus ngang gom sát đỉnh ô con, đoạn
-  // dọc phía con rất ngắn cho line gọn; phần khe thừa dồn lên đoạn dọc
-  // phía bố mẹ (mỗi nhà 1 đoạn) thay vì trải đều các tầng khắp khe.
-  tierStep: 2.4, // tầng line cách tầng (gom sát hàng con)
+  // Anh Hán 16/12 17:24 (ảnh Vr5): bus ngang gom phía dưới khe, đoạn dọc
+  // phía con ngắn cho line gọn; 17:39 anh phản hồi các đường ngang sát
+  // nhau quá nên nới bước tầng lên 5mm và tầng thấp nhất cách nóc ô con
+  // 5mm — vẫn gom dưới khe, phần thừa dồn lên đoạn dọc phía bố mẹ.
+  tierStep: 5, // tầng line cách tầng (thoáng, không dính khi in)
   tierMargin: 6, // tầng cao nhất cách đáy hàng bố mẹ tối thiểu
-  tierMarginBottom: 2.5, // tầng thấp nhất cách nóc hàng con
+  tierMarginBottom: 5, // tầng thấp nhất cách nóc hàng con
   // Nhận xét CL 012 mục 0b: đầu mút cách line nhà khác ≥3mm nên khoảng
   // cách đoạn dọc / đầu đường ngang cùng tầng lấy 3,2mm (lệnh 012 gốc ≥2).
   verticalSep: 3.2, // hai đoạn dọc chồng khoảng cao
@@ -798,10 +799,10 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
     for (const h of houses) {
       const tiers = tiersByGap[doi];
       const childTop = bandY.get(doi + 1)!;
-      // Vr5 (anh Hán 16/12 17:24): các tầng bus gom sát nóc hàng con —
-      // tầng cuối cách nóc ô con tierMarginBottom, tầng trên cách nhau
-      // tierStep; đoạn dọc phía con ngắn nhất có thể, khe thừa nằm ở
-      // đoạn dọc phía bố mẹ. Thứ tự tầng giữ nguyên nên 0 chỗ cắt.
+      // Vr5 (anh Hán 16/12 17:24, nới thoáng 17:39): các tầng bus gom
+      // phía dưới khe — tầng cuối cách nóc ô con tierMarginBottom, tầng
+      // trên cách nhau tierStep; đoạn dọc phía con vẫn ngắn, khe thừa
+      // nằm ở đoạn dọc phía bố mẹ. Thứ tự tầng giữ nguyên nên 0 chỗ cắt.
       const busY = childTop - ROW_GAPS.tierMarginBottom
         - Math.max(0, tiers - 1 - h.tier) * ROW_GAPS.tierStep;
       lines.push({

@@ -100,8 +100,8 @@ for (const line of layout.lines) {
 }
 check('điểm thả line trong ô, bus phủ đúng điểm thả', badDrop === 0, `${badDrop} chỗ lệch`);
 
-// Anh Hán 16/12 17:24: bus gom sát nóc ô con như Vr5 — đoạn dọc phía con
-// ngắn (tầng thấp nhất 2,5mm, mỗi tầng trên +2,4mm), không trải khắp khe.
+// Anh Hán 16/12 17:24 + 17:39: bus gom phía dưới khe như Vr5 nhưng
+// thoáng — tầng thấp nhất cách nóc ô con 5mm, mỗi tầng trên +5mm.
 let badChildDrop = 0;
 let maxChildDrop = 0;
 let minChildDrop = Infinity;
@@ -109,12 +109,12 @@ for (const line of layout.lines) {
   const childTop = layout.bands.find((b) => b.doi === line.gapDoi + 1)!.y;
   const drop = childTop - line.busY;
   const tiers = layout.tiersByGap[line.gapDoi];
-  const expected = 2.5 + Math.max(0, tiers - 1 - line.tier) * 2.4;
+  const expected = 5 + Math.max(0, tiers - 1 - line.tier) * 5;
   if (Math.abs(drop - expected) > 0.01) badChildDrop++;
   maxChildDrop = Math.max(maxChildDrop, drop);
   minChildDrop = Math.min(minChildDrop, drop);
 }
-check('bus gom sát ô con, đoạn dọc phía con ngắn như Vr5', badChildDrop === 0,
+check('bus gom dưới khe, bước tầng thoáng 5mm như Vr5', badChildDrop === 0,
   `${badChildDrop} nhà lệch, phía con ${minChildDrop.toFixed(1)}–${maxChildDrop.toFixed(1)}mm`);
 
 console.log(`test-line-vr5: ${passed} đạt, ${failed} không đạt`);
