@@ -100,8 +100,8 @@ for (const s of segs) for (const b of L.boxes) {
 }
 check('Đoạn line qua phần trong ô/chữ = 0', through === 0, `${through} chỗ`);
 
-// 3. Đoạn ngang chồng khoảng ngang: khác cao độ, cách ≥5mm (bus gom
-// dưới khe theo Vr5, nới thoáng anh Hán 16/12 17:39).
+// 3. Đoạn ngang chồng khoảng ngang: khác cao độ, cách ≥7mm (bus gom
+// dưới khe theo Vr5, nới thoáng anh Hán 16/12 17:39 + 17:54).
 const buses = L.lines.map((l) => ({ x0: l.busX0, x1: l.busX1, y: l.busY, gapDoi: l.gapDoi, parentId: l.parentId }));
 let busBad = 0, minTierStep = Infinity;
 for (let i = 0; i < buses.length; i++) for (let j = i + 1; j < buses.length; j++) {
@@ -109,10 +109,10 @@ for (let i = 0; i < buses.length; i++) for (let j = i + 1; j < buses.length; j++
   if (a.gapDoi !== b.gapDoi) continue;
   if (overlap1d(a.x0, a.x1, b.x0, b.x1) > 0.01) {
     minTierStep = Math.min(minTierStep, Math.abs(a.y - b.y));
-    if (Math.abs(a.y - b.y) < 5 - 0.01) busBad++;
+    if (Math.abs(a.y - b.y) < 7 - 0.01) busBad++;
   }
 }
-check('Đoạn ngang chồng khoảng ngang cách nhau ≥5mm', busBad === 0,
+check('Đoạn ngang chồng khoảng ngang cách nhau ≥7mm', busBad === 0,
   `${busBad} cặp vi phạm, khoảng tầng nhỏ nhất ${Number.isFinite(minTierStep) ? minTierStep.toFixed(2) : '—'}mm`);
 
 // 4. Đoạn dọc chồng khoảng cao: cách nhau ≥2mm theo phương ngang.
@@ -348,7 +348,7 @@ for (const l of L.lines) l.segments.forEach((s, i) => {
 check('Đoạn thả bố mẹ ≥6mm, phía con ≥5mm (Vr5 thoáng)', dropBad === 0,
   `${dropBad} đoạn vi phạm, đoạn ngắn nhất ${minDrop.toFixed(2)}mm`);
 
-// 12. Đầu mút line cách line nhà khác ≥3mm (chuẩn 0b; bước tầng bus 5mm) (chỗ cắt
+// 12. Đầu mút line cách line nhà khác ≥3mm (chuẩn 0b; bước tầng bus 7mm) (chỗ cắt
 // thật là giao điểm trong-trong, không phải đầu mút, nên không loại trừ).
 const ptSegDist = (px, py, s) => {
   const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
