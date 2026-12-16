@@ -41,8 +41,11 @@ check('khung có sẵn chữ: không vẽ chữ nào đè', b.texts.length === 0
 
 // Khung Gemini: nhãn Đời ở tầm chữ câu đối in sẵn dời sang phải chữ (kiểm
 // đầy đủ bằng VITE_KHUNG_IN_CO_SAN_CHU=1 node scripts/kiem-*.mjs).
-check('mặc định không bật khung có sẵn chữ', KHUNG_IN_CO_SAN_CHU === false);
-check('mặc định nhãn Đời một cột x 120', genLabelCx(280) === 120 && genLabelCx(900) === 120);
+check('biến khung có sẵn chữ đọc đúng boolean', typeof KHUNG_IN_CO_SAN_CHU === 'boolean');
+check('nhãn Đời dời phải khi khung có sẵn chữ, ngoài vùng câu đối về x 120',
+  KHUNG_IN_CO_SAN_CHU
+    ? genLabelCx(280) === 138 && genLabelCx(900) === 120
+    : genLabelCx(280) === 120 && genLabelCx(900) === 120);
 check('vùng chữ in sẵn khung Gemini đủ 2 cột, đáy y 373',
   POSTER_KHUNG_GEMINI_CAM.length === 2 && POSTER_KHUNG_GEMINI_CAM.every((c) => c.y1 === 373 && c.x1 > c.x0));
 
