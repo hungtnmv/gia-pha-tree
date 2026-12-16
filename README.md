@@ -3,8 +3,12 @@
 Ứng dụng web quản lý và tra cứu gia phả dạng cây cho một dòng họ: xem cây
 theo đời, tìm người không dấu, tra xưng hô, đề xuất sửa thông tin có phê
 duyệt, nhật ký sửa kể cả Admin, kiểm tra dữ liệu tự động, xác nhận thông
-tin theo chi, nhắc ngày giỗ và in phả đồ khổ lớn 120×240 cm (hai lựa chọn
-"Xuất bản in gia phả" hàng ngang và "Xuất phả đồ trực quan" theo cành).
+tin theo chi (nút Tiến độ xác nhận + Copy link từng chi), nhắc ngày giỗ,
+ảnh đại diện/ảnh mộ, biệt danh, nơi an táng, link bản đồ, đường kim vàng
+về cụ tổ khi chạm/rê chuột vào ô, và in phả đồ khổ lớn 120×240 cm (hai
+lựa chọn "Xuất bản in gia phả" hàng ngang và "Xuất phả đồ trực quan" theo
+cành; ô ngang đời 1–4 chữ to hơn, vạch chia từng người, xuất JPEG nét cao
+khoảng 10MB tải ngay trên điện thoại).
 
 Bản này chỉ kèm dữ liệu giả họ "Mẫu" (44 người, 9 đời) để xem thử, có
 đủ các ca thường gặp: nhiều vợ, con nuôi, con nối theo mẹ, liệt sỹ, chưa
@@ -27,6 +31,14 @@ Bản in gia phả hàng ngang khổ 120×240 cm (họ Mẫu ít người nên c
 giữa khổ; họ đông người cây sẽ trải rộng hơn):
 
 ![Bản in gia phả họ Mẫu](docs/ban-in-gia-pha-mau.png)
+
+Hộp đăng nhập một nút ĐĂNG NHẬP:
+
+![Đăng nhập họ Mẫu](docs/dang-nhap-mau.png)
+
+Tiến độ xác nhận và Copy link từng chi:
+
+![Tiến độ xác nhận họ Mẫu](docs/tien-do-xac-nhan-mau.png)
 
 ## Cần chuẩn bị
 
@@ -95,11 +107,18 @@ npm run build    # bản triển khai
 Deploy lên Vercel: import thư mục này thành project mới, đặt bốn biến môi
 trường `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ADMIN_EMAIL`,
 `VITE_MEMBER_EMAIL` ở mục Environment Variables (Production), rồi Deploy.
+Muốn Admin đổi mật khẩu ngay trong app và keep-alive chạy bằng khóa server
+thì đặt thêm hai biến phía server `SUPABASE_URL` +
+`SUPABASE_SERVICE_ROLE_KEY` (không tiền tố `VITE_`). Trước khi deploy
+project nào cũng phải đặt `VITE_ADMIN_EMAIL`/`VITE_MEMBER_EMAIL` đúng email
+tài khoản đang có trong Supabase Auth của project đó.
 
-Supabase gói Free tự tạm dừng project sau khoảng 7 ngày không có truy
-cập. App có sẵn lịch chạy hằng ngày `/api/keep-alive` (khai báo trong
-`vercel.json`) đọc nhẹ database để giữ project hoạt động, không phụ thuộc
-nhắc giỗ hay email. Lịch này dùng các biến Supabase ở trên, không cần cấu
+Supabase gói Free chỉ chạy 2 project cùng lúc và tự tạm dừng project sau
+khoảng 7 ngày ít hoạt động (bấm Resume trong vòng 1 năm thì trở lại nguyên
+trạng; quá hạn phải tải bản sao lưu dựng project mới). Gói Free cũng không
+có sao lưu tự động hằng ngày nên hãy tự xuất dữ liệu định kỳ. App có sẵn
+lịch chạy hằng ngày `/api/keep-alive` (khai báo trong `vercel.json`) đọc
+nhẹ database để giữ project hoạt động, không phụ thuộc nhắc giỗ hay email. Lịch này dùng các biến Supabase ở trên, không cần cấu
 hình thêm; nếu đặt `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì nó
 dùng khóa server. Nhắc giỗ qua email là tùy chọn: đặt
 thêm biến phía server `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
@@ -119,10 +138,22 @@ thêm biến phía server `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
 
 ## Đăng nhập
 
-Màn hình đầu chỉ có ô mật khẩu Thành viên và nút đăng nhập Admin riêng.
-Quyền sửa lấy từ vai trò trong phiên đăng nhập. Admin đổi mật khẩu bằng
-nút "Đổi mật khẩu" trong app; quên mật khẩu thì đặt lại trong Supabase
-Dashboard (Authentication → Users).
+Hộp đăng nhập chỉ có ô mật khẩu và một nút **ĐĂNG NHẬP** duy nhất: gõ mật
+khẩu Thành viên thì vào tư cách Thành viên, gõ mật khẩu Admin thì vào tư
+cách Admin (quyền lấy từ vai trò trong phiên đăng nhập, không chọn nhầm
+nút được). Khách chưa đăng nhập không xem được dữ liệu. Admin đổi được mật
+khẩu cả Thành viên và Admin bằng nút "Đổi mật khẩu" trên thanh trên (chỉ
+Admin thấy), bắt buộc xác nhận mật khẩu Admin hiện tại; mật khẩu Admin
+không được trùng mật khẩu Thành viên. Quên mật khẩu Admin thì đặt lại trong
+Supabase Dashboard (Authentication → Users).
+
+## Cập nhật từ bản cũ
+
+Đã cài bản trước thì không cần cài lại: lấy code mới (Fork tự cập nhật
+hoặc tải ZIP đè), chạy thêm trong SQL Editor lần lượt
+`supabase/013-nhap-lieu.sql` rồi `supabase/031-xoa-anh.sql` (chạy lại nhiều
+lần không sao), đặt thêm biến server ở bước 6 nếu chưa có, rồi deploy lại.
+Cài mới từ đầu chỉ cần `supabase/schema.sql` (đã gộp đủ).
 
 Tài khoản Thành viên là tài khoản dùng chung cho cả họ, nên app không biết
 chắc ai đang bấm: người có mật khẩu Thành viên có thể gõ tên người khác khi
@@ -130,9 +161,9 @@ xác nhận hay đề xuất sửa. Bù lại, mọi thay đổi đều ghi vào
 gõ, thời gian, giá trị cũ và mới) và Admin hoàn tác được. Chỉ chia mật khẩu
 Thành viên trong con cháu trong họ, và đổi mật khẩu khi nghi bị lộ.
 
-Xuất ảnh in khổ 120×240 nên làm trên máy tính. Trên điện thoại hoặc máy
-tính bảng (nhất là iPhone/iPad), ảnh khổ lớn có thể ra trắng hoặc thiếu
-nét; app sẽ hiện cảnh báo khi mở mục in trên các thiết bị này.
+Xuất ảnh in khổ 120×240 ra JPEG 9600×4800px chất lượng cao (khoảng
+10MB), bấm tải ngay trên điện thoại được; máy yếu tự thử lại khổ nhỏ hơn
+để vẫn tải được.
 
 ## Giấy phép
 
