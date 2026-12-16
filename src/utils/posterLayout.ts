@@ -45,12 +45,12 @@ export const POSTER_COUPLET_ZONE = {
   leftCx: 74, rightCx: 2326, maxTextW: 62,
   leftTextX0: 42, leftTextX1: 106, rightTextX0: 2294, rightTextX1: 2358,
 } as const;
-// Khung Gemini (lệnh 032): câu đối in sẵn chỉ ở phần trên khổ. Chữ trái nằm
-// trong x 84-166mm, phải x 2259-2341mm, đáy chữ y ~475mm (đo trên ảnh). Ô,
-// line và nhãn Đời không được vào hai ô chữ này (đã cộng 3mm hở mỗi phía).
+// Khung Gemini mới 16/12/2026 (4096×2048): rồng+chiếu thư tới y ~255mm,
+// câu đối + triện trái x ~70-126mm, phải x ~2274-2330mm, đáy y ~370mm.
+// Ô, line và nhãn Đời không vào hai ô chữ này (đã cộng ~3mm hở mỗi phía).
 export const POSTER_KHUNG_GEMINI_CAM = [
-  { x0: 81, x1: 169, y0: 0, y1: 478 },
-  { x0: 2256, x1: 2344, y0: 0, y1: 478 },
+  { x0: 67, x1: 129, y0: 0, y1: 373 },
+  { x0: 2271, x1: 2333, y0: 0, y1: 373 },
 ] as const;
 /** Tâm x nhãn Đời: thường ở giữa làn trái; khung Gemini mà nhãn còn ở tầm chữ
  *  câu đối in sẵn thì dời sang ngay phải chữ (lệnh 032). */

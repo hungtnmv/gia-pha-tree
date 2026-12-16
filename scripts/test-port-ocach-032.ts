@@ -43,8 +43,8 @@ check('khung có sẵn chữ: không vẽ chữ nào đè', b.texts.length === 0
 // đầy đủ bằng VITE_KHUNG_IN_CO_SAN_CHU=1 node scripts/kiem-*.mjs).
 check('mặc định không bật khung có sẵn chữ', KHUNG_IN_CO_SAN_CHU === false);
 check('mặc định nhãn Đời một cột x 120', genLabelCx(280) === 120 && genLabelCx(900) === 120);
-check('vùng chữ in sẵn khung Gemini đủ 2 cột, đáy y 478',
-  POSTER_KHUNG_GEMINI_CAM.length === 2 && POSTER_KHUNG_GEMINI_CAM.every((c) => c.y1 === 478 && c.x1 > c.x0));
+check('vùng chữ in sẵn khung Gemini đủ 2 cột, đáy y 373',
+  POSTER_KHUNG_GEMINI_CAM.length === 2 && POSTER_KHUNG_GEMINI_CAM.every((c) => c.y1 === 373 && c.x1 > c.x0));
 
 const pe = readFileSync('src/utils/printExport.ts', 'utf8');
 check('printExport đọc VITE_KHUNG_IN_CO_SAN_CHU', pe.includes('VITE_KHUNG_IN_CO_SAN_CHU'));

@@ -356,7 +356,7 @@ check('Khoảng hở bus với mép ô trên/dưới ≥6mm', busClearBad === 0,
     && TZ.line1Y - size / 2 >= TZ.y0 && TZ.line2Y + size / 2 <= TZ.y1;
   check('Tiêu đề nằm trong ô giấy cuộn thư (x 1110-1310, y 125-195mm)', titleOk,
     `cỡ ${size}mm, dòng 1 rộng ${w1.toFixed(1)}mm (x ${((TZ.x0 + TZ.x1) / 2 - w1 / 2).toFixed(1)}-${((TZ.x0 + TZ.x1) / 2 + w1 / 2).toFixed(1)}), dòng 2 rộng ${w2.toFixed(1)}mm, tâm y ${TZ.line1Y}/${TZ.line2Y}mm`);
-  // Lệnh 032: khung Gemini có chữ câu đối in sẵn tới y 478mm (x tới 166mm);
+  // Lệnh 032: khung Gemini mới có chữ câu đối in sẵn tới y 373mm (x tới 126mm);
   // nhãn ở tầm đó đo hở tới mép chữ in sẵn, nhãn thấp hơn đo như cũ.
   const GEM = PL.KHUNG_IN_CO_SAN_CHU ? PL.POSTER_KHUNG_GEMINI_CAM[0] : null;
   const minLabelGap = Math.min(...L.labels.map((lb) => lb.cx - lb.w / 2
@@ -370,7 +370,7 @@ check('Khoảng hở bus với mép ô trên/dưới ≥6mm', busClearBad === 0,
     const labelHit = L.labels.filter((lb) => { const h = PL.genLabelHits(lb.cx, lb.cy, L.boxes, segsG); return h.box + h.line > 0; }).length;
     check('Khung Gemini: ô, line, nhãn Đời không đè chữ câu đối in sẵn; nhãn không chạm ô/line',
       boxIn === 0 && lineIn === 0 && labelIn === 0 && labelHit === 0,
-      `ô đè ${boxIn}, đoạn line đè ${lineIn}, nhãn đè ${labelIn}, nhãn chạm ô/line ${labelHit}; vùng chữ trái x 81-169, phải x 2256-2344, y 0-478mm`);
+      `ô đè ${boxIn}, đoạn line đè ${lineIn}, nhãn đè ${labelIn}, nhãn chạm ô/line ${labelHit}; vùng chữ trái x 67-129, phải x 2271-2333, y 0-373mm`);
   }
   const minDoi = Math.min(...L.boxes.map((b) => b.doi));
   const rootTop = Math.min(...L.boxes.filter((b) => b.doi === minDoi).map((b) => b.y));
