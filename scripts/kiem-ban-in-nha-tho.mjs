@@ -100,7 +100,8 @@ for (const s of segs) for (const b of L.boxes) {
 }
 check('Đoạn line qua phần trong ô/chữ = 0', through === 0, `${through} chỗ`);
 
-// 3. Đoạn ngang chồng khoảng ngang: khác cao độ, cách ≥3mm.
+// 3. Đoạn ngang chồng khoảng ngang: khác cao độ, cách ≥2,4mm (tầng gom
+// sát hàng con theo Vr5, anh Hán 16/12 17:24).
 const buses = L.lines.map((l) => ({ x0: l.busX0, x1: l.busX1, y: l.busY, gapDoi: l.gapDoi, parentId: l.parentId }));
 let busBad = 0, minTierStep = Infinity;
 for (let i = 0; i < buses.length; i++) for (let j = i + 1; j < buses.length; j++) {
@@ -108,10 +109,10 @@ for (let i = 0; i < buses.length; i++) for (let j = i + 1; j < buses.length; j++
   if (a.gapDoi !== b.gapDoi) continue;
   if (overlap1d(a.x0, a.x1, b.x0, b.x1) > 0.01) {
     minTierStep = Math.min(minTierStep, Math.abs(a.y - b.y));
-    if (Math.abs(a.y - b.y) < 3 - 0.01) busBad++;
+    if (Math.abs(a.y - b.y) < 2.4 - 0.01) busBad++;
   }
 }
-check('Đoạn ngang chồng khoảng ngang cách nhau ≥3mm', busBad === 0,
+check('Đoạn ngang chồng khoảng ngang cách nhau ≥2,4mm', busBad === 0,
   `${busBad} cặp vi phạm, khoảng tầng nhỏ nhất ${Number.isFinite(minTierStep) ? minTierStep.toFixed(2) : '—'}mm`);
 
 // 4. Đoạn dọc chồng khoảng cao: cách nhau ≥2mm theo phương ngang.
@@ -167,7 +168,8 @@ check('(1c) Số chỗ cắt line = 0 (hoặc đúng số cặp không tránh đ
     ? `0 chỗ cắt, cặp không tránh được ${unavoidable.length}`
     : `${crossCount} chỗ cắt, cặp không tránh được: ${unavoidable.map((u) => `khe ${u.gapDoi}→${u.gapDoi + 1} nhà ${u.a}×${u.b}`).join('; ')}`);
 
-// 6. Ô không chồng; khoảng cách anh em ≥3mm, khác nhà ≥6mm.
+// 6. Ô không chồng; anh em đời 1–4 khe ≥3mm, đời 5+ chung khung chia cột
+// khe 0mm (Vr5, anh Hán 16/12), khác nhà ≥6mm.
 let boxOverlap = 0, gapBad = 0, minSiblingGap = Infinity, minHouseGap = Infinity;
 const byDoi = new Map();
 for (const b of L.boxes) { const a = byDoi.get(b.doi) ?? []; a.push(b); byDoi.set(b.doi, a); }
@@ -177,11 +179,11 @@ for (const [, rowBoxes] of byDoi) {
     const gap = sorted[i].x - (sorted[i - 1].x + sorted[i - 1].w);
     if (gap < -0.01) boxOverlap++;
     const sameHouse = sorted[i].parentId && sorted[i].parentId === sorted[i - 1].parentId;
-    if (sameHouse) { minSiblingGap = Math.min(minSiblingGap, gap); if (gap < 3 - 0.01) gapBad++; }
+    if (sameHouse) { minSiblingGap = Math.min(minSiblingGap, gap); const need = sorted[i].doi >= 5 ? 0 : 3; if (gap < need - 0.01 || (sorted[i].doi >= 5 && gap > 0.01)) gapBad++; }
     else { minHouseGap = Math.min(minHouseGap, gap); if (gap < 6 - 0.01) gapBad++; }
   }
 }
-check('Ô không chồng; khe anh em ≥3mm, khác nhà ≥6mm', boxOverlap === 0 && gapBad === 0,
+check('Ô không chồng; khe anh em đời 1–4 ≥3mm, đời 5+ chung khung 0mm, khác nhà ≥6mm', boxOverlap === 0 && gapBad === 0,
   `chồng ${boxOverlap}, vi phạm khe ${gapBad}, khe anh em nhỏ nhất ${minSiblingGap.toFixed(2)}mm, khác nhà nhỏ nhất ${minHouseGap.toFixed(2)}mm`);
 
 // 7. Đủ người đúng 1 lần; thứ tự anh em thu_tu; thứ tự nhà theo hàng trên.
@@ -240,8 +242,8 @@ for (const b of L.boxes) {
     if (b.kind === 'box' && h > b.h + 0.01) heightOverflow++;
   });
 }
-const capFloorMain = row.key === 'cond-ha-chu' ? 3.4 : 4.14;
-const capFloorSub = row.key === 'cond-ha-chu' ? 2.8 : 3.11;
+const capFloorMain = row.key.startsWith('cond-ha-chu') ? 3.4 : 4.14;
+const capFloorSub = row.key.startsWith('cond-ha-chu') ? 2.8 : 3.11;
 check('Không dòng chữ rộng hơn ô/tràn đáy; cỡ chữ nhỏ nhất ≥ mức đã chọn',
   textOverflow === 0 && heightOverflow === 0
     && L.minMainCap >= capFloorMain - 0.01 && L.minSubCap >= capFloorSub - 0.01,
@@ -319,7 +321,8 @@ check('Mọi ô/line trong vùng cây; nhãn đời không chồng ô/line/câu 
     `cột x: ${[...new Set(L.labels.map((lb) => lb.cx))].join(', ')}; lệch dải: ${offBand.map((lb) => lb.doi).join(',') || 'không'}`);
 }
 
-// 10. (0b) Đường ngang cách đáy hàng trên + nóc hàng dưới ≥6mm.
+// 10. Vr5: bus gom sát nóc hàng con — cách đáy hàng trên ≥6mm, cách nóc
+// hàng dưới ≥2,5mm và tầng thấp nhất đúng 2,5mm (đoạn dọc phía con ngắn).
 let busEdgeBad = 0, minBusEdge = Infinity;
 for (const l of L.lines) {
   const above = L.bands.find((b) => b.doi === l.gapDoi);
@@ -327,24 +330,25 @@ for (const l of L.lines) {
   const dTop = l.busY - (above.y + above.h);
   const dBot = below.y - l.busY;
   minBusEdge = Math.min(minBusEdge, dTop, dBot);
-  if (dTop < 6 - 0.01 || dBot < 6 - 0.01) busEdgeBad++;
+  if (dTop < 6 - 0.01 || dBot < 2.5 - 0.01) busEdgeBad++;
 }
-check('(0b) Mọi đường ngang cách mép hàng ô trên/dưới ≥6mm', busEdgeBad === 0,
+check('Mọi bus cách đáy hàng trên ≥6mm, nóc hàng con ≥2,5mm (Vr5)', busEdgeBad === 0,
   `${busEdgeBad} đường vi phạm, khoảng hở nhỏ nhất ${minBusEdge.toFixed(2)}mm`);
 
-// 11. (0b) Mọi đoạn thả dọc dài ≥6mm.
+// 11. Đoạn thả phía bố mẹ ≥6mm; phía con ngắn theo Vr5 nhưng ≥2,5mm.
 let dropBad = 0, minDrop = Infinity;
 // Đoạn thả = đoạn đầu (cha xuống) + các đoạn từ thứ 3 (xuống con); đoạn
 // ngang điểm (cha-con thẳng hàng, 1 con) không phải đoạn thả.
-for (const s of L.lines.flatMap((l) => l.segments.filter((_, i) => i !== 1))) {
+for (const l of L.lines) l.segments.forEach((s, i) => {
+  if (i === 1) return;
   const len = Math.abs(s.y2 - s.y1);
   minDrop = Math.min(minDrop, len);
-  if (len < 6 - 0.01) dropBad++;
-}
-check('(0b) Mọi đoạn thả dọc dài ≥6mm', dropBad === 0,
+  if (len < (i === 0 ? 6 : 2.5) - 0.01) dropBad++;
+});
+check('Đoạn thả bố mẹ ≥6mm, phía con ≥2,5mm (Vr5 ngắn gọn)', dropBad === 0,
   `${dropBad} đoạn vi phạm, đoạn ngắn nhất ${minDrop.toFixed(2)}mm`);
 
-// 12. (0b) Không đầu mút line nào cách line nhà khác dưới 3mm (chỗ cắt
+// 12. Đầu mút line cách line nhà khác ≥2,4mm (bước tầng Vr5) (chỗ cắt
 // thật là giao điểm trong-trong, không phải đầu mút, nên không loại trừ).
 const ptSegDist = (px, py, s) => {
   const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
@@ -362,10 +366,10 @@ for (const line of L.lines) {
     if (s.parentId === line.parentId) continue;
     const d = ptSegDist(px, py, s);
     if (d < minEndDist) { minEndDist = d; minEndInfo = `đầu mút nhà ${line.parentId} (${px.toFixed(1)},${py.toFixed(1)}) tới line nhà ${s.parentId}`; }
-    if (d < 3 - 0.01) endBad++;
+    if (d < 2.4 - 0.01) endBad++;
   }
 }
-check('(0b) Đầu mút line cách line nhà khác ≥3mm', endBad === 0,
+check('Đầu mút line cách line nhà khác ≥2,4mm', endBad === 0,
   `${endBad} chỗ vi phạm, nhỏ nhất ${minEndDist.toFixed(2)}mm (${minEndInfo})`);
 
 // 13. (0b) Chỗ cắt đúng cách đầu mút cả hai đoạn ≥3mm.
@@ -400,7 +404,7 @@ for (const line of L.lines) {
 }
 gapsLineBox.sort((a, b) => a.d - b.d);
 console.log(`(0b) 5 khoảng hở line–mép ô nhỏ nhất (không phải ô nhà đó): ${gapsLineBox.slice(0, 5).map((g) => `${g.d.toFixed(2)}mm line nhà ${g.line}–ô ${g.box} (khe ${g.gapDoi}→${g.gapDoi + 1})`).join('; ')}`);
-check('(0b) Khoảng hở line–mép ô nhà khác ≥3mm', gapsLineBox[0].d >= 3 - 0.01,
+check('Khoảng hở line–mép ô nhà khác ≥2,5mm (bus sát ô con Vr5)', gapsLineBox[0].d >= 2.5 - 0.01,
   `nhỏ nhất ${gapsLineBox[0].d.toFixed(2)}mm`);
 
 // Suất đinh/con trai không gom khối dọc, mỗi người ô riêng.
