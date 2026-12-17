@@ -116,11 +116,14 @@ tài khoản đang có trong Supabase Auth của project đó.
 Supabase gói Free chỉ chạy 2 project cùng lúc và tự tạm dừng project sau
 khoảng 7 ngày ít hoạt động (bấm Resume trong vòng 1 năm thì trở lại nguyên
 trạng; quá hạn phải tải bản sao lưu dựng project mới). Gói Free cũng không
-có sao lưu tự động hằng ngày nên hãy tự xuất dữ liệu định kỳ. App có sẵn
-lịch chạy hằng ngày `/api/keep-alive` (khai báo trong `vercel.json`) đọc
-nhẹ database để giữ project hoạt động, không phụ thuộc nhắc giỗ hay email. Lịch này dùng các biến Supabase ở trên, không cần cấu
-hình thêm; nếu đặt `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì nó
-dùng khóa server. Nhắc giỗ qua email là tùy chọn: đặt
+có sao lưu tự động hằng ngày: Admin cần tự xuất/sao lưu dữ liệu mỗi tháng
+1 lần, giữ 3 bản gần nhất trên Drive hoặc máy tính. App có sẵn lịch
+keep-alive chạy hằng ngày `/api/keep-alive` (khai báo trong `vercel.json`)
+đọc nhẹ database để giữ project hoạt động, không phụ thuộc nhắc giỗ hay
+email; deploy đúng hướng dẫn trên Vercel thì lịch này tự chạy, người dùng
+không phải tự vào app để giữ hoạt động. Lịch này dùng các biến Supabase ở
+trên, không cần cấu hình thêm; nếu đặt `SUPABASE_URL` +
+`SUPABASE_SERVICE_ROLE_KEY` thì nó dùng khóa server. Nhắc giỗ qua email là tùy chọn: đặt
 thêm biến phía server `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
 `RESEND_API_KEY`, `REMINDER_FROM_EMAIL`, `CRON_SECRET` trên Vercel
 (tuyệt đối không tiền tố `VITE_`, không đưa vào code/repo).
@@ -164,6 +167,16 @@ Thành viên trong con cháu trong họ, và đổi mật khẩu khi nghi bị l
 Xuất ảnh in khổ 120×240 ra JPEG 9600×4800px chất lượng cao (khoảng
 10MB), bấm tải ngay trên điện thoại được; máy yếu tự thử lại khổ nhỏ hơn
 để vẫn tải được.
+
+## Vận hành và sao lưu
+
+- Keep-alive của Vercel tự chạy hằng ngày để giữ project Supabase hoạt
+  động, với điều kiện app đã deploy đúng hướng dẫn và đủ biến môi trường.
+- Supabase gói Free không sao lưu tự động hằng ngày. Admin tự xuất/sao lưu
+  dữ liệu mỗi tháng 1 lần và giữ 3 bản gần nhất trên Drive hoặc máy tính,
+  để có bản dựng lại khi project bị xóa, quá hạn tạm dừng hoặc gặp sự cố.
+- Trước khi cập nhật bản mới, Admin cũng nên sao lưu một bản riêng, kiểm
+  tra bản mới chạy ổn rồi mới xóa bản sao lưu cũ theo vòng giữ 3 bản.
 
 ## Giấy phép
 
